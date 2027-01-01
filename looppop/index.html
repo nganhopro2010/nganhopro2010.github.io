@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Loopaxy: Connect the Dots</title>
 <meta name="description" content="Connect dots of one color, close a loop and blast them all. Free to play, works offline.">
+<meta name="theme-color" content="#0b1038">
 <link rel="canonical" href="https://nganhopro2010.github.io/looppop/">
 <link rel="icon" href="img/icon.png">
 <link rel="apple-touch-icon" href="img/icon.png">
@@ -17,71 +18,175 @@
 <meta property="og:image:width" content="1024">
 <meta property="og:image:height" content="500">
 <meta name="twitter:card" content="summary_large_image">
-<style>
-  :root { --bg:#0e1230; --card:#171c45; --text:#e9ecff; --muted:#a9b0e0; --accent:#7fd1ff; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  main { max-width:640px; margin:0 auto; padding:16px 16px 48px; text-align:center; }
-  .hero { display:block; width:100%; height:auto; border-radius:20px; }
-  h1 { font-size:28px; line-height:1.25; margin:24px 0 8px; text-wrap:balance; }
-  p { margin:8px 0; text-wrap:balance; }
-  .muted { color:var(--muted); font-size:15px; }
-  .stores { display:flex; flex-direction:column; gap:12px; margin:24px auto; max-width:360px; }
-  .stores a { display:block; padding:15px 20px; border-radius:16px; font-weight:700; text-decoration:none; color:var(--text); background:var(--card); border:2px solid var(--accent); }
-  .stores a.main { color:var(--bg); background:var(--accent); }
-  .stores a:focus-visible, footer a:focus-visible { outline:3px solid #fff; outline-offset:3px; }
-  footer { margin-top:32px; font-size:15px; color:var(--muted); }
-  footer a { color:var(--accent); display:inline-block; padding:8px 4px; }
-  /* Không có JavaScript: hiện cả hai thứ tiếng. Có thì chỉ hiện thứ tiếng của máy. */
-  .en [lang="vi"], .vi [lang="en"] { display:none; }
-</style>
+<link rel="preload" href="fonts/baloo2_extrabold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="page.css">
 <script>
-  var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
-  var vi = location.hash === "#vi" || (location.hash !== "#en" && /^vi/i.test(langs[0]));
-  document.documentElement.className = vi ? "vi" : "en";
-  document.documentElement.lang = vi ? "vi" : "en";
+  // Điện thoại, máy tính bảng: chuyển thẳng sang đúng cửa hàng. Trang vẫn hiện ở dưới với nút của hệ máy đó, phòng khi trình duyệt
+  // trong ứng dụng nhắn tin chặn việc tự chuyển. Máy tính: không chuyển. Thêm `?stay` vào địa chỉ để xem trang trên điện thoại.
+  // iPad tự nhận là máy Mac nên xét thêm cảm ứng.
+  (function () {
+    var root = document.documentElement, ua = navigator.userAgent;
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var device = /Android/.test(ua) ? "android" : ios ? "ios" : "desktop";
+    var store = { ios: "https://apps.apple.com/app/id6839688279", android: "https://play.google.com/store/apps/details?id=com.looppop.game" }[device];
+    var first = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+    // Không có JavaScript thì cả hai thứ tiếng cùng hiện; có thì chỉ hiện một: theo #en / #vi, không có thì theo máy.
+    window.setLang = function () {
+      var vi = location.hash === "#vi" || (location.hash !== "#en" && /^vi/i.test(first));
+      root.className = (vi ? "vi " : "en ") + device;
+      root.lang = vi ? "vi" : "en";
+      document.title = vi ? "Loopaxy: Nối điểm cùng màu" : "Loopaxy: Connect the Dots";
+    };
+    setLang();
+    addEventListener("hashchange", setLang);
+    if (store && !/[?&]stay\b/.test(location.search)) location.replace(store);   // replace: bấm Quay lại thì về tin nhắn
+  })();
 </script>
 </head>
 <body>
+
+<nav class="langs" aria-label="Language / Ngôn ngữ">
+  <a href="#en" hreflang="en" class="to-en">English</a>
+  <a href="#vi" hreflang="vi" class="to-vi">Tiếng Việt</a>
+</nav>
+
 <main>
-  <section lang="en">
-    <img class="hero" src="img/loopaxy-en.png" width="1024" height="500" alt="Loopaxy: glass planets linked into loops and blasted by lightning">
-    <h1>Close the loop. Blast the color.</h1>
-    <p>Connect dots of the same color. Close a loop and every dot of that color blasts off the board.</p>
-    <p class="muted">Free to play · Works offline · 100 levels and a new challenge every day</p>
-  </section>
-  <section lang="vi">
-    <img class="hero" src="img/loopaxy-vi.png" width="1024" height="500" alt="Loopaxy: các hành tinh kính nối thành vòng và nổ tung vì tia sét">
-    <h1>Khép vòng. Nổ cả màu.</h1>
-    <p>Nối các chấm cùng màu. Khép thành vòng là mọi chấm màu đó nổ tung khỏi bàn.</p>
-    <p class="muted">Chơi miễn phí · Không cần mạng · 100 màn và thử thách mới mỗi ngày</p>
+  <header class="hero">
+    <div class="pitch">
+      <p class="logo">Loopaxy</p>
+      <h1>
+        <span lang="en">Close the loop. <em>Blast the color.</em></span>
+        <span lang="vi">Khép vòng lại. <em>Nổ trọn một màu.</em></span>
+      </h1>
+      <p class="lead">
+        <span lang="en">Connect dots of the same color. Close a loop and every dot of that color blasts off the board.</span>
+        <span lang="vi">Nối các chấm cùng màu. Khép thành vòng là mọi chấm màu đó nổ tung khỏi bàn.</span>
+      </p>
+      <div class="get">
+        <div class="badges" data-badges>
+          <a class="ios" href="https://apps.apple.com/app/id6839688279"><img lang="en" src="img/appstore-en.svg" width="162" height="54" alt="Download on the App Store"><img lang="vi" src="img/appstore-vi.svg" width="162" height="54" alt="Tải về từ App Store"></a>
+          <a class="android" href="https://play.google.com/store/apps/details?id=com.looppop.game"><img lang="en" src="img/googleplay-en.png" width="646" height="250" alt="Get it on Google Play"><img lang="vi" src="img/googleplay-vi.png" width="646" height="250" alt="Tải nội dung trên Google Play"></a>
+        </div>
+        <p class="facts">
+          <span lang="en">Free to play. No internet needed.</span>
+          <span lang="vi">Chơi miễn phí. Không cần mạng.</span>
+        </p>
+        <div class="qr">
+          <img src="img/qr.svg" width="112" height="112" alt="QR: nganhopro2010.github.io/looppop">
+          <p>
+            <span lang="en">Scan with your phone camera to get the game.</span>
+            <span lang="vi">Quét bằng camera điện thoại để tải game.</span>
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="board"><canvas data-demo="blast" data-size="6" role="img" aria-label="Loopaxy"></canvas></div>
+    </div>
+  </header>
+
+  <section>
+    <h2><span lang="en">How to play</span><span lang="vi">Cách chơi</span></h2>
+    <ol class="steps">
+      <li>
+        <div class="board"><canvas data-demo="line" data-size="4" aria-hidden="true"></canvas></div>
+        <div>
+          <h3><span lang="en">Connect</span><span lang="vi">Nối chấm</span></h3>
+          <p><span lang="en">Drag across dots of the same color to collect them.</span><span lang="vi">Kéo qua các chấm cùng màu để thu thập.</span></p>
+        </div>
+      </li>
+      <li>
+        <div class="board"><canvas data-demo="loop" data-size="4" aria-hidden="true"></canvas></div>
+        <div>
+          <h3><span lang="en">Close a loop</span><span lang="vi">Khép vòng</span></h3>
+          <p><span lang="en">Bring your line back until it meets itself.</span><span lang="vi">Kéo nét nối quay lại cho chạm chính nó.</span></p>
+        </div>
+      </li>
+      <li>
+        <div class="board"><canvas data-demo="boom" data-size="4" aria-hidden="true"></canvas></div>
+        <div>
+          <h3><span lang="en">Blast them all</span><span lang="vi">Nổ cả màu</span></h3>
+          <p><span lang="en">Every dot of that color goes, plus everything inside the loop.</span><span lang="vi">Mọi chấm màu đó nổ hết, cùng mọi thứ nằm trong vòng.</span></p>
+        </div>
+      </li>
+    </ol>
   </section>
 
-  <div class="stores" id="stores">
-    <a id="ios" href="https://apps.apple.com/app/id6839688279"><span lang="en">Get it on the App Store</span> <span lang="vi">Tải trên App Store</span></a>
-    <a id="android" href="https://play.google.com/store/apps/details?id=com.looppop.game"><span lang="en">Get it on Google Play</span> <span lang="vi">Tải trên Google Play</span></a>
-  </div>
+  <section class="wide">
+    <h2><span lang="en">Every chapter brings a new twist</span><span lang="vi">Mỗi chương một điều mới</span></h2>
+    <div class="shots" tabindex="0" role="group" aria-label="Screenshots / Ảnh trong game">
+      <figure><div class="phone"><img lang="en" src="img/loop-en.webp" width="540" height="1068" alt="A blue loop closing around the board"><img lang="vi" src="img/loop-vi.webp" width="540" height="1068" alt="Vòng màu lam đang khép lại trên bàn"></div>
+        <figcaption><span lang="en">Loops clear a whole color</span><span lang="vi">Một vòng dọn sạch một màu</span></figcaption></figure>
+      <figure><div class="phone"><img loading="lazy" lang="en" src="img/ice-en.webp" width="540" height="1068" alt="Blue lightning striking frozen dots"><img loading="lazy" lang="vi" src="img/ice-vi.webp" width="540" height="1068" alt="Tia sét lam đánh vỡ các chấm đóng băng"></div>
+        <figcaption><span lang="en">Lightning shatters the ice</span><span lang="vi">Gọi sét phá tan băng</span></figcaption></figure>
+      <figure><div class="phone"><img loading="lazy" lang="en" src="img/bomb-en.webp" width="540" height="1068" alt="A line reaching a bomb next to stones"><img loading="lazy" lang="vi" src="img/bomb-vi.webp" width="540" height="1068" alt="Nét nối chạm vào quả bom cạnh các tảng đá"></div>
+        <figcaption><span lang="en">Bombs smash the stones</span><span lang="vi">Kích bom đập vỡ đá</span></figcaption></figure>
+      <figure><div class="phone"><img loading="lazy" lang="en" src="img/portal-en.webp" width="540" height="1068" alt="A line jumping through a portal"><img loading="lazy" lang="vi" src="img/portal-vi.webp" width="540" height="1068" alt="Nét nối nhảy qua cổng không gian"></div>
+        <figcaption><span lang="en">Lines jump through portals</span><span lang="vi">Nối xuyên qua cổng</span></figcaption></figure>
+      <figure><div class="phone"><img loading="lazy" lang="en" src="img/chameleon-en.webp" width="540" height="1068" alt="Pink lightning clearing moss and chameleons"><img loading="lazy" lang="vi" src="img/chameleon-vi.webp" width="540" height="1068" alt="Tia sét hồng dọn rêu và tắc kè"></div>
+        <figcaption><span lang="en">Chameleons change color</span><span lang="vi">Tắc kè đổi màu mỗi lượt</span></figcaption></figure>
+    </div>
+  </section>
 
-  <footer>
+  <section>
+    <h2><span lang="en">Three ways to play</span><span lang="vi">Ba cách chơi</span></h2>
+    <div class="modes">
+      <article class="adventure">
+        <div>
+          <h3><span lang="en">Adventure</span><span lang="vi">Phiêu lưu</span></h3>
+          <p><span lang="en">100 hand-made levels across 10 chapters. Take your time and plan each move.</span><span lang="vi">100 màn thiết kế tay trong 10 chương. Cứ thong thả tính từng nước.</span></p>
+        </div>
+        <img src="img/adventure.svg" width="112" height="112" alt="">
+      </article>
+      <article class="timed">
+        <div>
+          <h3><span lang="en">60 Seconds</span><span lang="vi">60 giây</span></h3>
+          <p><span lang="en">Close loops to win extra time and chase your best score.</span><span lang="vi">Khép vòng để được thêm giờ và phá kỷ lục của mình.</span></p>
+        </div>
+        <img src="img/timer.svg" width="88" height="88" alt="">
+      </article>
+      <article class="daily">
+        <div>
+          <h3><span lang="en">Daily Challenge</span><span lang="vi">Thử thách ngày</span></h3>
+          <p><span lang="en">One new board a day, the same for everyone.</span><span lang="vi">Mỗi ngày một bàn mới, ai cũng chơi chung bàn đó.</span></p>
+        </div>
+        <img src="img/daily.svg" width="88" height="88" alt="">
+      </article>
+    </div>
+  </section>
+
+  <section class="last">
+    <img class="icon" src="img/icon.png" width="96" height="96" alt="">
+    <h2><span lang="en">Close your first loop today</span><span lang="vi">Khép vòng đầu tiên ngay hôm nay</span></h2>
+    <div class="badges" data-badges>
+      <a class="ios" href="https://apps.apple.com/app/id6839688279"><img lang="en" src="img/appstore-en.svg" width="162" height="54" alt="Download on the App Store"><img lang="vi" src="img/appstore-vi.svg" width="162" height="54" alt="Tải về từ App Store"></a>
+      <a class="android" href="https://play.google.com/store/apps/details?id=com.looppop.game"><img lang="en" src="img/googleplay-en.png" width="646" height="250" alt="Get it on Google Play"><img lang="vi" src="img/googleplay-vi.png" width="646" height="250" alt="Tải nội dung trên Google Play"></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>
     <a href="privacy.html#en" lang="en">Privacy Policy</a>
     <a href="terms.html#en" lang="en">Terms of Use</a>
     <a href="privacy.html#vi" lang="vi">Chính sách quyền riêng tư</a>
     <a href="terms.html#vi" lang="vi">Điều khoản sử dụng</a>
-  </footer>
-</main>
-<script>
-  // Điện thoại, máy tính bảng: chuyển thẳng sang đúng cửa hàng. Trang vẫn ở dưới với nút của hệ máy đó đứng trước, phòng khi
-  // trình duyệt trong ứng dụng nhắn tin chặn việc tự chuyển. Máy tính: không chuyển, hai nút như nhau.
-  // iPad tự nhận là máy Mac nên xét thêm cảm ứng.
-  var ua = navigator.userAgent;
-  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  var mine = /Android/.test(ua) ? "android" : ios ? "ios" : null;
-  if (mine) {
-    var button = document.getElementById(mine);
-    button.className = "main";
-    document.getElementById("stores").prepend(button);
-    location.replace(button.href);   // replace: bấm Quay lại thì về tin nhắn, không kẹt ở trang này
-  }
-</script>
+    <a href="contact.html#en" lang="en">Contact</a>
+    <a href="contact.html#vi" lang="vi">Liên hệ</a>
+  </p>
+  <p class="legal">
+    <span lang="en">App Store is a trademark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.</span>
+    <span lang="vi">App Store là nhãn hiệu của Apple Inc. Google Play và logo Google Play là các nhãn hiệu của Google LLC.</span>
+  </p>
+</footer>
+
+<div class="bar" id="bar">
+  <img src="img/icon.png" width="44" height="44" alt="">
+  <p><b>Loopaxy</b><span lang="en">Free to play</span><span lang="vi">Chơi miễn phí</span></p>
+  <a class="ios" href="https://apps.apple.com/app/id6839688279"><span lang="en">Get the game</span><span lang="vi">Tải game</span></a>
+  <a class="android" href="https://play.google.com/store/apps/details?id=com.looppop.game"><span lang="en">Get the game</span><span lang="vi">Tải game</span></a>
+</div>
+
+<script src="page.js"></script>
 </body>
 </html>
