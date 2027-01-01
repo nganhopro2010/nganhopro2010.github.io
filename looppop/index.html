@@ -70,7 +70,9 @@
   </footer>
 </main>
 <script>
-  // Nút của đúng hệ máy đứng trước và nổi hơn; máy tính thì hai nút như nhau. iPad tự nhận là máy Mac nên xét thêm cảm ứng.
+  // Điện thoại, máy tính bảng: chuyển thẳng sang đúng cửa hàng. Trang vẫn ở dưới với nút của hệ máy đó đứng trước, phòng khi
+  // trình duyệt trong ứng dụng nhắn tin chặn việc tự chuyển. Máy tính: không chuyển, hai nút như nhau.
+  // iPad tự nhận là máy Mac nên xét thêm cảm ứng.
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var mine = /Android/.test(ua) ? "android" : ios ? "ios" : null;
@@ -78,6 +80,7 @@
     var button = document.getElementById(mine);
     button.className = "main";
     document.getElementById("stores").prepend(button);
+    location.replace(button.href);   // replace: bấm Quay lại thì về tin nhắn, không kẹt ở trang này
   }
 </script>
 </body>
