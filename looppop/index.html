@@ -21,8 +21,8 @@
 <link rel="preload" href="fonts/baloo2_extrabold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="page.css">
 <script>
-  // Điện thoại, máy tính bảng: chuyển thẳng sang đúng cửa hàng. Trang vẫn hiện ở dưới với nút của hệ máy đó, phòng khi trình duyệt
-  // trong ứng dụng nhắn tin chặn việc tự chuyển. Máy tính: không chuyển. Thêm `?stay` vào địa chỉ để xem trang trên điện thoại.
+  // Địa chỉ thường: máy nào cũng hiện trang này. Có `?play` (link trong tin nhắn khoe điểm của game, mã QR): điện thoại, máy tính bảng
+  // chuyển thẳng sang đúng cửa hàng; trang vẫn hiện ở dưới phòng khi ứng dụng nhắn tin chặn việc tự chuyển. Máy tính: không chuyển.
   // iPad tự nhận là máy Mac nên xét thêm cảm ứng.
   (function () {
     var root = document.documentElement, ua = navigator.userAgent;
@@ -39,7 +39,7 @@
     };
     setLang();
     addEventListener("hashchange", setLang);
-    if (store && !/[?&]stay\b/.test(location.search)) location.replace(store);   // replace: bấm Quay lại thì về tin nhắn
+    if (store && /[?&]play\b/.test(location.search)) location.replace(store);   // replace: bấm Quay lại thì về tin nhắn
   })();
 </script>
 </head>
